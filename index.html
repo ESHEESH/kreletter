@@ -1835,6 +1835,15 @@
       else { audio.pause(); syncAudioIcons(); }
     });
 
+    // Autoplay recovery: if the Jan-1 countdown auto-launched the page
+    // (no click gesture), start the music on the first tap anywhere.
+    document.addEventListener('pointerdown', function resumeOnce() {
+      if (started && audio.paused) {
+        audio.play().then(syncAudioIcons).catch(() => syncAudioIcons());
+      }
+      document.removeEventListener('pointerdown', resumeOnce);
+    });
+
     // ------------------------------------------------------------
     // 2. Shared WebGL2 ASCII Renderer (Tulips & Fireworks)
     // ------------------------------------------------------------
