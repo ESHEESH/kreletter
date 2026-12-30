@@ -82,6 +82,7 @@
       height: 100%;
       pointer-events: none;
       z-index: 30;
+      contain: strict;
     }
 
     /* Landing Play Overlay (Image 3 style) */
@@ -178,6 +179,25 @@
       color: var(--tulip-light);
       opacity: 0.85;
       letter-spacing: 0.04em;
+    }
+
+    /* Loading progress bar under the play button */
+    .landing-progress {
+      width: clamp(160px, 50vw, 280px);
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(137, 194, 217, 0.15);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .landing-progress.active { opacity: 1; }
+    .landing-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--tulip-mid), var(--tulip-light));
+      transition: width 0.25s ease;
     }
 
     /* Floating Audio Control */
@@ -324,6 +344,9 @@
       max-width: 1040px;
       margin: 0 auto;
       padding: clamp(56px, 9vw, 110px) clamp(16px, 4vw, 32px);
+      /* Skip rendering until near viewport — big load-time win */
+      content-visibility: auto;
+      contain-intrinsic-size: 0 600px;
     }
 
     .section-header {
@@ -1119,9 +1142,142 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 1.05rem;
     }
+
+    /* ── Jan 1 2027 Countdown Overlay ── */
+    #countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 4vw, 32px);
+      padding: 24px;
+      background: rgba(2, 8, 16, 0.96);
+      backdrop-filter: blur(28px) saturate(130%);
+      -webkit-backdrop-filter: blur(28px) saturate(130%);
+      text-align: center;
+    }
+
+    #countdown-overlay.hidden {
+      display: none;
+    }
+
+    .cd-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.3rem, 4vw, 2rem);
+      color: rgba(233, 242, 248, 0.92);
+      margin: 0;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+    }
+
+    .cd-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.68rem, 2vw, 0.82rem);
+      color: var(--tulip-light);
+      letter-spacing: 0.08em;
+      opacity: 0.82;
+      margin: 0;
+    }
+
+    .cd-units {
+      display: flex;
+      gap: clamp(10px, 3vw, 22px);
+      align-items: flex-end;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cd-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2.4rem, 10vw, 4.5rem);
+      font-weight: 500;
+      color: #fff;
+      line-height: 1;
+      min-width: 2ch;
+      background: rgba(1, 42, 74, 0.55);
+      border: 1px solid rgba(137, 194, 217, 0.28);
+      border-radius: 12px;
+      padding: clamp(10px, 2vw, 18px) clamp(14px, 3vw, 26px);
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 24px rgba(137, 194, 217, 0.6);
+    }
+
+    .cd-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.6rem, 1.6vw, 0.72rem);
+      color: var(--tulip-light);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .cd-sep {
+      font-size: clamp(2rem, 8vw, 3.6rem);
+      color: rgba(137, 194, 217, 0.4);
+      line-height: 1;
+      padding-bottom: clamp(22px, 4vw, 36px);
+      font-family: 'JetBrains Mono', monospace;
+      user-select: none;
+    }
+
+    .cd-lock-note {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      color: rgba(214, 232, 243, 0.65);
+      margin: 0;
+      max-width: 400px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .cd-petal-row {
+      display: flex;
+      gap: 8px;
+      font-size: 1.1rem;
+      opacity: 0.5;
+      user-select: none;
+    }
   </style>
 </head>
 <body class="locked">
+
+  <!-- ── Jan 1 2027 Countdown Overlay (only visible before that date) ── -->
+  <div id="countdown-overlay" role="dialog" aria-modal="true" aria-label="Countdown to January 1, 2027" class="hidden">
+    <h1 class="cd-title">Something special is waiting for you,<br>Kree.</h1>
+    <p class="cd-sub">// opens on january 1, 2027 at midnight //</p>
+    <div class="cd-units" id="cd-units">
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-days">000</span>
+        <span class="cd-label">days</span>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-hours">00</span>
+        <span class="cd-label">hours</span>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-mins">00</span>
+        <span class="cd-label">minutes</span>
+      </div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-secs">00</span>
+        <span class="cd-label">seconds</span>
+      </div>
+    </div>
+    <p class="cd-lock-note">Come back on New Year's Day. I'll have something ready.</p>
+  </div>
 
   <!-- Hidden SVG Procedural Texture Filters for Chinese Scroll -->
   <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -1159,6 +1315,7 @@
       <svg id="landing-load-icon" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" style="display:none" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
     </button>
     <p class="landing-caption" id="landing-caption">I made something for you, Kree.</p>
+    <div class="landing-progress" id="landing-progress"><div class="landing-progress-fill" id="landing-progress-fill"></div></div>
     <div class="landing-sub">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span>SAINT KID — Best Side</span>
@@ -1276,10 +1433,10 @@
         </div>
 
         <div class="scroll-stickers-row">
-          <img class="sticker-photo" src="assets/photos/IMG_2838.jpg" alt="Memory 1" loading="lazy" />
-          <img class="sticker-photo" src="assets/photos/0AA08348-293B-47F9-960E-07F140DC55C8.jpg" alt="Memory 2" loading="lazy" />
-          <img class="sticker-photo" src="assets/photos/IMG_3152.jpg" alt="Memory 3" loading="lazy" />
-          <img class="sticker-photo" src="assets/photos/IMG_2871.jpg" alt="Memory 4" loading="lazy" />
+          <img class="sticker-photo" src="assets/photos/IMG_2838.jpg" alt="Memory 1" loading="lazy" decoding="async" />
+          <img class="sticker-photo" src="assets/photos/0AA08348-293B-47F9-960E-07F140DC55C8.jpg" alt="Memory 2" loading="lazy" decoding="async" />
+          <img class="sticker-photo" src="assets/photos/IMG_3152.jpg" alt="Memory 3" loading="lazy" decoding="async" />
+          <img class="sticker-photo" src="assets/photos/IMG_2871.jpg" alt="Memory 4" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -1343,7 +1500,7 @@
 
           <div class="sheet-grid">
             <div class="sheet-portrait-col">
-              <img class="sheet-portrait" src="assets/photos/IMG_4119.jpg" alt="Kristina" loading="lazy" />
+              <img class="sheet-portrait" src="assets/photos/IMG_4119.jpg" alt="Kristina" loading="lazy" decoding="async" />
               <div class="palette-row" aria-label="Blue color palette">
                 <span class="swatch" style="background:#89C2D9" title="#89C2D9"></span>
                 <span class="swatch" style="background:#61A5C2" title="#61A5C2"></span>
@@ -1531,14 +1688,19 @@
       $('landing-play-icon').style.display = 'none';
       $('landing-load-icon').style.display = 'block';
       const cap = $('landing-caption');
+      const progressBar = $('landing-progress');
+      const progressFill = $('landing-progress-fill');
 
       audioPill.classList.add('visible');
       audio.play().then(syncAudioIcons).catch(() => syncAudioIcons());
 
       if (tulipPlayer) {
+        progressBar.classList.add('active');
         await tulipPlayer.preloadAll(pct => {
           cap.textContent = `Preparing your bouquet... ${pct}%`;
+          progressFill.style.width = pct + '%';
         });
+        progressFill.style.width = '100%';
       }
 
       document.body.classList.remove('locked');
@@ -1842,6 +2004,8 @@ void main() {
         img.src = src;
         img.alt = `Memory ${i + 1}`;
         img.loading = i < 4 ? 'eager' : 'lazy';
+        img.decoding = 'async';
+        // hint the browser to decode off the main thread
         card.appendChild(img);
         card.addEventListener('click', () => shuffleTo(idx + 1, 1));
         stage.appendChild(card);
@@ -1854,6 +2018,7 @@ void main() {
         timg.src = src;
         timg.alt = '';
         timg.loading = 'lazy';
+        timg.decoding = 'async';
         tb.appendChild(timg);
         tb.addEventListener('click', () => shuffleTo(i, i >= idx ? 1 : -1));
         strip.appendChild(tb);
@@ -1962,6 +2127,8 @@ void main() {
 
     // ------------------------------------------------------------
     // 6. Falling Baby-Blue Tulip Petals & Scroll-Reactive ASCII
+    //    Mobile-optimised: pauses during scroll, reduced counts
+    //    on small screens, uses document.hidden to stop off-tab.
     // ------------------------------------------------------------
     (function initAsciiAndPetalsBg() {
       const c = $('ascii-bg');
@@ -1969,7 +2136,12 @@ void main() {
       const glyphs = ['*', '.', '+', '~', 'o', ':'];
       const palette = ['#A9D6E5', '#89C2D9', '#61A5C2', '#468FAF', '#2A6F97', '#014F86'];
 
-      const sparkles = Array.from({ length: 30 }, (_, i) => ({
+      // Fewer particles on mobile to avoid scroll jank on iPhone 11
+      const isMobile = window.innerWidth < 768 || /iPhone|Android/i.test(navigator.userAgent);
+      const sparkleCount = isMobile ? 12 : 30;
+      const petalCount   = isMobile ? 16 : 36;
+
+      const sparkles = Array.from({ length: sparkleCount }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
         s: 0.4 + Math.random() * 0.8,
@@ -1978,13 +2150,13 @@ void main() {
         phase: Math.random() * Math.PI * 2
       }));
 
-      const petals = Array.from({ length: 36 }, (_, i) => ({
+      const petals = Array.from({ length: petalCount }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
         vy: 0.00055 + Math.random() * 0.00065,
         swayAmp: 14 + Math.random() * 22,
         swayFreq: 0.0009 + Math.random() * 0.0008,
-        size: 6 + Math.floor(Math.random() * 5), // 6px-10px pixel petals
+        size: 6 + Math.floor(Math.random() * 5),
         col: palette[i % palette.length],
         phase: Math.random() * Math.PI * 2
       }));
@@ -1992,8 +2164,20 @@ void main() {
       let lastScroll = scrollY;
       let scrollVel = 0;
 
+      // Track scroll state — pause animation briefly while user scrolls
+      let isScrolling = false;
+      let scrollIdleTimer = null;
+      addEventListener('scroll', () => {
+        scrollVel = Math.max(-18, Math.min(18, scrollY - lastScroll));
+        lastScroll = scrollY;
+        isScrolling = true;
+        clearTimeout(scrollIdleTimer);
+        // Resume ~120 ms after the last scroll event
+        scrollIdleTimer = setTimeout(() => { isScrolling = false; }, 120);
+      }, { passive: true });
+
       function resize() {
-        const dpr = Math.min(2, devicePixelRatio || 1);
+        const dpr = Math.min(isMobile ? 1 : 2, devicePixelRatio || 1);
         c.width = innerWidth * dpr;
         c.height = innerHeight * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2001,18 +2185,23 @@ void main() {
       addEventListener('resize', resize);
       resize();
 
-      addEventListener('scroll', () => {
-        scrollVel = Math.max(-18, Math.min(18, scrollY - lastScroll));
-        lastScroll = scrollY;
-      }, { passive: true });
-
       function drawPetal(x, y, size, col, alpha) {
         ctx.globalAlpha = alpha;
         ctx.fillStyle = col;
         ctx.fillRect(Math.round(x), Math.round(y), size, size);
       }
 
+      let rafId = 0;
       function frame(t) {
+        rafId = requestAnimationFrame(frame);
+
+        // Skip rendering frames while the user is actively scrolling
+        // (lets the browser dedicate compositor time to smooth scroll)
+        if (isScrolling || document.hidden) {
+          scrollVel *= 0.92;
+          return;
+        }
+
         ctx.clearRect(0, 0, innerWidth, innerHeight);
         ctx.font = '13px "JetBrains Mono", monospace';
         scrollVel *= 0.92;
@@ -2034,9 +2223,142 @@ void main() {
           const alpha = 0.45 + 0.35 * Math.sin(t * 0.0012 + pt.phase);
           drawPetal(x, y, pt.size, pt.col, alpha);
         }
-        requestAnimationFrame(frame);
       }
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
+
+      // Stop loop when tab is hidden, restart when visible
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(rafId);
+        } else {
+          rafId = requestAnimationFrame(frame);
+        }
+      });
+    })();
+
+    // ------------------------------------------------------------
+    // 7. Jan 1 2027 Countdown — only shown before that date.
+    //    When the timer hits 0, auto-trigger the loading flow
+    //    exactly as if the user clicked the play button.
+    // ------------------------------------------------------------
+    (function initCountdown() {
+      const TARGET = new Date('2027-01-01T00:00:00');
+      const cdOverlay = document.getElementById('countdown-overlay');
+      if (!cdOverlay) return;
+
+      function pad(n, len = 2) {
+        return String(Math.max(0, n)).padStart(len, '0');
+      }
+
+      let launched = false;
+
+      async function launchExperience() {
+        if (launched) return;
+        launched = true;
+
+        // Hide the timer units, show a loading state inside the countdown overlay
+        const cdUnits  = document.getElementById('cd-units');
+        const cdTitle  = cdOverlay.querySelector('.cd-title');
+        const cdSub    = cdOverlay.querySelector('.cd-sub');
+        const cdNote   = cdOverlay.querySelector('.cd-lock-note');
+
+        if (cdUnits)  cdUnits.style.display  = 'none';
+        if (cdNote)   cdNote.style.display   = 'none';
+        if (cdSub)    cdSub.style.display    = 'none';
+        if (cdTitle)  cdTitle.textContent    = 'Happy New Year, Kree! 🎊';
+
+        // Inject a progress bar + caption into the countdown overlay
+        const loadWrap = document.createElement('div');
+        loadWrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:320px;';
+        loadWrap.innerHTML = `
+          <p id="cd-load-cap" style="
+            font-family:'JetBrains Mono',monospace;
+            font-size:clamp(0.72rem,2vw,0.84rem);
+            color:var(--tulip-light);
+            letter-spacing:0.06em;
+            margin:0;
+            opacity:0.9;
+          ">Preparing your bouquet… 0%</p>
+          <div style="
+            width:100%;height:4px;border-radius:999px;
+            background:rgba(137,194,217,0.15);overflow:hidden;
+          ">
+            <div id="cd-load-fill" style="
+              height:100%;width:0%;border-radius:999px;
+              background:linear-gradient(90deg,var(--tulip-mid),var(--tulip-light));
+              transition:width 0.25s ease;
+            "></div>
+          </div>
+          <svg id="cd-spinner" width="34" height="34" viewBox="0 0 24 24"
+            fill="none" stroke="var(--tulip-light)" stroke-width="2.2" stroke-linecap="round"
+            style="animation:spinLoader 1s linear infinite;opacity:0.75">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+          </svg>
+        `;
+        cdOverlay.appendChild(loadWrap);
+
+        const loadCap  = document.getElementById('cd-load-cap');
+        const loadFill = document.getElementById('cd-load-fill');
+
+        // Start audio (non-blocking — user gesture already counted as page-load)
+        audio.play().then(syncAudioIcons).catch(() => syncAudioIcons());
+        audioPill.classList.add('visible');
+
+        // Preload all tulip frames with live progress
+        if (tulipPlayer) {
+          await tulipPlayer.preloadAll(pct => {
+            if (loadCap)  loadCap.textContent   = `Preparing your bouquet… ${pct}%`;
+            if (loadFill) loadFill.style.width  = pct + '%';
+          });
+          if (loadFill) loadFill.style.width = '100%';
+          if (loadCap)  loadCap.textContent  = 'Ready — opening now…';
+        }
+
+        // Brief pause so she sees "Ready" before the transition
+        await new Promise(r => setTimeout(r, 480));
+
+        // Dismiss the countdown overlay and reveal the main experience
+        cdOverlay.classList.add('hidden');
+
+        // Also dismiss the landing play overlay if it's still up
+        overlay.classList.add('hidden');
+
+        document.body.classList.remove('locked');
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        started = true;
+        updateActiveWebGL();
+      }
+
+      let intervalId = null;
+
+      function tick() {
+        const diff = TARGET.getTime() - Date.now();
+
+        if (diff <= 0) {
+          clearInterval(intervalId);
+          launchExperience();
+          return;
+        }
+
+        cdOverlay.classList.remove('hidden');
+
+        const totalSec = Math.floor(diff / 1000);
+        const secs  = totalSec % 60;
+        const mins  = Math.floor(totalSec / 60) % 60;
+        const hours = Math.floor(totalSec / 3600) % 24;
+        const days  = Math.floor(totalSec / 86400);
+
+        document.getElementById('cd-days').textContent  = pad(days, 3);
+        document.getElementById('cd-hours').textContent = pad(hours);
+        document.getElementById('cd-mins').textContent  = pad(mins);
+        document.getElementById('cd-secs').textContent  = pad(secs);
+      }
+
+      tick();
+      intervalId = setInterval(tick, 1000);
     })();
   </script>
 </body>
