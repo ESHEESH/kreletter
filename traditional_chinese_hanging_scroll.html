@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traditional Chinese Hanging Scroll</title>
+    <!-- Tailwind CSS for layout and minimalist controls -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Chinese Calligraphy & Elegant Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sheen-x: 50%;
+            --sheen-y: 35%;
+            --sheen-opacity: 0.45;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Matte Plaster / Eggshell Gallery Wall Texture */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-color: #f3f0ea;
+            background-image:
+                radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.92) 0%, rgba(239, 235, 227, 0.58) 52%, rgba(214, 208, 196, 0.88) 100%);
+            position: relative;
+        }
+
+        /* Fine plaster grain overlay across the gallery wall */
+        .wall-plaster-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+            mix-blend-mode: multiply;
+            filter: url(#plaster-noise);
+            background-color: #e9e4da;
+        }
+
+        /* Ambient dust-mote & light-ray canvas */
+        #ambientCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* 3D Stage for fluid pendulum sway */
+        .scroll-stage {
+            perspective: 1400px;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem 7.5rem;
+        }
+
+        #scrollPendulum {
+            transform-origin: 50% 0px;
+            will-change: transform;
+            cursor: grab;
+        }
+        #scrollPendulum:active {
+            cursor: grabbing;
+        }
+
+        /* Woven Crimson Silk Brocade Texture */
+        .silk-brocade {
+            position: relative;
+            background-color: #a83c39;
+            background-image:
+                /* Soft ambient side-edge vignette */
+                linear-gradient(90deg, rgba(40, 8, 8, 0.34) 0%, rgba(255, 230, 220, 0.08) 14%, rgba(0, 0, 0, 0) 50%, rgba(255, 230, 220, 0.06) 86%, rgba(35, 6, 6, 0.38) 100%),
+                /* Repeating Chinese auspicious cloud-fret & medallion damask pattern */
+                url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 4C53.673 4 68 18.327 68 36S53.673 68 36 68 4 53.673 4 36 18.327 4 36 4zm0 10C23.85 14 14 23.85 14 36s9.85 22 22 22 22-9.85 22-22S48.15 14 36 14zm0 8c7.732 0 14 6.268 14 14s-6.268 14-14 14-14-6.268-14-14 6.268-14 14-14z' stroke='%236b1716' stroke-width='1.5' stroke-opacity='0.38'/%3E%3Cpath d='M36 0v8M36 64v8M0 36h8M64 36h8' stroke='%23e8a096' stroke-width='1' stroke-opacity='0.24'/%3E%3Ccircle cx='36' cy='36' r='5' fill='%23d47870' fill-opacity='0.22'/%3E%3Cpath d='M10 10h8v8h-8zM54 10h8v8h-8zM10 54h8v8h-8zM54 54h8v8h-8z' stroke='%236b1716' stroke-width='1' stroke-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E"),
+                /* Crisp woven warp-and-weft micro-threads */
+                repeating-linear-gradient(0deg, rgba(255, 220, 210, 0.06) 0px, rgba(255, 220, 210, 0.06) 1px, rgba(0, 0, 0, 0.09) 1px, rgba(0, 0, 0, 0.09) 2px),
+                repeating-linear-gradient(90deg, rgba(255, 210, 200, 0.05) 0px, rgba(255, 210, 200, 0.05) 1px, rgba(0, 0, 0, 0.08) 1px, rgba(0, 0, 0, 0.08) 2px);
+            background-size: 100% 100%, 54px 54px, 3px 3px, 3px 3px;
+            box-shadow:
+                0 28px 50px -16px rgba(24, 14, 12, 0.34),
+                0 8px 18px -6px rgba(24, 14, 12, 0.22),
+                inset 0 0 24px rgba(55, 10, 10, 0.38);
+            overflow: hidden;
+        }
+
+        /* Fractal silk slub & woven fiber noise overlay */
+        .silk-brocade::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            filter: url(#silk-weave-noise);
+            background-color: rgba(168, 60, 57, 0.45);
+            mix-blend-mode: soft-light;
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        /* Cursor-reactive specular silk sheen shader */
+        .silk-brocade::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            opacity: var(--sheen-opacity);
+            background: radial-gradient(
+                circle 260px at var(--sheen-x) var(--sheen-y),
+                rgba(255, 224, 210, 0.28) 0%,
+                rgba(255, 190, 175, 0.11) 42%,
+                rgba(255, 180, 165, 0) 75%
+            );
+            mix-blend-mode: screen;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Subtle stitched silk seam framing the cream Xuan paper */
+        .silk-seam-frame {
+            position: relative;
+            z-index: 5;
+            padding: 5px;
+            background: linear-gradient(135deg, #6e2220 0%, #8f312e 50%, #521413 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 220, 210, 0.25),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+                0 2px 6px rgba(30, 8, 8, 0.35);
+            border: 1px dashed rgba(242, 200, 186, 0.42);
+        }
+
+        /* Fibrous Xuan (Rice) Paper Texture */
+        .xuan-paper {
+            position: relative;
+            background-color: #f8f4ea;
+            background-image:
+                radial-gradient(rgba(155, 132, 102, 0.11) 0.8px, transparent 0),
+                radial-gradient(rgba(120, 96, 68, 0.08) 0.6px, transparent 0),
+                linear-gradient(145deg, rgba(255, 253, 248, 0.82) 0%, rgba(238, 229, 212, 0.56) 100%);
+            background-size: 19px 19px, 31px 31px, 100% 100%;
+            background-position: 0 0, 11px 7px, 0 0;
+            box-shadow:
+                inset 0 0 22px rgba(108, 88, 62, 0.18),
+                inset 0 0 4px rgba(80, 62, 42, 0.24),
+                0 1px 3px rgba(0, 0, 0, 0.18);
+            border: 1px solid #4d4036;
+            overflow: hidden;
+        }
+
+        .xuan-paper-fibers {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            filter: url(#xuan-fiber-noise);
+            background-color: #e6dcc8;
+            opacity: 0.34;
+            mix-blend-mode: multiply;
+            z-index: 1;
+        }
+
+        .xuan-paper-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(
+                circle 220px at var(--sheen-x) var(--sheen-y),
+                rgba(255, 252, 242, 0.48) 0%,
+                rgba(255, 248, 232, 0.1) 50%,
+                rgba(255, 248, 232, 0) 80%
+            );
+            mix-blend-mode: soft-light;
+        }
+
+        /* Ink-wash bleed & stamp roughness filters */
+        .ink-bleed {
+            filter: url(#ink-bleed-filter);
+        }
+        .stamp-bleed {
+            filter: url(#stamp-roughness);
+        }
+
+        /* Calligraphy & poetic typography */
+        .font-calligraphy {
+            font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+        }
+        .font-poetic {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .writing-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.22em;
+        }
+
+        /* Carved Rosewood / Ebony Top Dowel & Bottom Roller */
+        .top-dowel {
+            background:
+                repeating-linear-gradient(90deg, rgba(255, 220, 200, 0.04) 0px, rgba(0, 0, 0, 0.12) 14px, transparent 28px),
+                linear-gradient(180deg, #543e38 0%, #2a1a17 50%, #140b09 100%);
+            box-shadow:
+                0 4px 10px rgba(0, 0, 0, 0.34),
+                inset 0 1px 1px rgba(255, 230, 210, 0.22);
+        }
+
+        .bottom-roller-core {
+            position: relative;
+            background:
+                repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.12) 1px, transparent 1px, transparent 4px),
+                linear-gradient(180deg, #7d2a28 0%, #cf5d59 24%, #b0413e 56%, #4a1211 100%);
+            box-shadow:
+                0 14px 24px -4px rgba(18, 10, 8, 0.42),
+                inset 0 2px 3px rgba(255, 220, 210, 0.28),
+                inset 0 -3px 6px rgba(30, 6, 6, 0.45);
+            overflow: hidden;
+        }
+
+        .roller-ao-shadow {
+            height: 16px;
+            background: linear-gradient(180deg, rgba(38, 10, 10, 0) 0%, rgba(28, 6, 6, 0.48) 100%);
+            pointer-events: none;
+        }
+
+        .roller-cap {
+            position: relative;
+            background:
+                repeating-linear-gradient(180deg, rgba(255, 230, 215, 0.05) 0px, rgba(0, 0, 0, 0.18) 2px, transparent 4px),
+                linear-gradient(180deg, #42322d 0%, #1d1513 28%, #090707 72%, #291e1a 100%);
+            box-shadow:
+                0 12px 18px rgba(0, 0, 0, 0.44),
+                inset 0 1px 2px rgba(255, 235, 220, 0.26);
+            overflow: hidden;
+        }
+
+        .roller-cap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            filter: url(#wood-grain-noise);
+            opacity: 0.32;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+        }
+
+        /* Scroll body controlled by JS spring physics */
+        #scrollBody {
+            overflow: hidden;
+            will-change: height;
+            height: 0px;
+        }
+
+        /* Wet-ink reveal transitions */
+        .ink-reveal {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ink-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Edit mode outline */
+        .editable-active [contenteditable="true"] {
+            outline: 1px dashed rgba(15, 15, 15, 0.55);
+            background-color: rgba(255, 255, 255, 0.65);
+            border-radius: 3px;
+            padding: 2px 4px;
+        }
+        [contenteditable="true"]:focus {
+            outline: 1.5px solid #141414;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Traditional Red Cinnabar Chop Seal Stamp */
+        .seal-stamp {
+            border: 1.5px solid #a1201d;
+            color: #a1201d;
+            background: rgba(161, 32, 29, 0.06);
+            box-shadow: inset 0 0 2px rgba(161, 32, 29, 0.28);
+            mix-blend-mode: multiply;
+        }
+
+        /* Minimalist Black & White Notion/Zara-inspired UI Controls (no gradients, no emojis) */
+        .mono-control-bar {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #141414;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .mono-btn {
+            background: transparent;
+            color: #141414;
+            border: 1px solid transparent;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+        .mono-btn:hover {
+            background: #f2f2f2;
+            border-color: #d4d4d4;
+        }
+        .mono-btn-primary {
+            background: #141414;
+            color: #ffffff;
+            border: 1px solid #141414;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+        .mono-btn-primary:hover {
+            background: #2b2b2b;
+            border-color: #2b2b2b;
+        }
+    </style>
+</head>
+<body class="selection:bg-stone-900 selection:text-white">
+
+    <!-- Hidden SVG Procedural Texture & Ink-Bleed Filters -->
+    <svg class="absolute w-0 h-0 overflow-hidden" aria-hidden="true">
+        <defs>
+            <filter id="plaster-noise" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="11" result="noise" />
+                <feColorMatrix type="matrix" values="
+                    0 0 0 0 0.52
+                    0 0 0 0 0.49
+                    0 0 0 0 0.44
+                    0 0 0 0.22 0" in="noise" />
+            </filter>
+
+            <filter id="silk-weave-noise" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.08 0.85" numOctaves="3" seed="4" result="warp" />
+                <feTurbulence type="fractalNoise" baseFrequency="0.85 0.08" numOctaves="2" seed="9" result="weft" />
+                <feBlend mode="multiply" in="warp" in2="weft" result="weave" />
+                <feColorMatrix type="saturate" values="0.25" in="weave" />
+            </filter>
+
+            <filter id="xuan-fiber-noise" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.04 0.36" numOctaves="4" seed="27" result="fibers" />
+                <feDiffuseLighting in="fibers" lighting-color="#fff8eb" surfaceScale="1.25" result="litPaper">
+                    <feDistantLight azimuth="48" elevation="62" />
+                </feDiffuseLighting>
+                <feColorMatrix type="saturate" values="0.2" in="litPaper" />
+            </filter>
+
+            <filter id="wood-grain-noise" x="0%" y="0%" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.03 0.45" numOctaves="3" seed="19" result="grain" />
+                <feColorMatrix type="saturate" values="0" in="grain" />
+            </filter>
+
+            <filter id="ink-bleed-filter" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" seed="7" result="inkNoise" />
+                <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="2" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+
+            <filter id="stamp-roughness" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="14" result="stampNoise" />
+                <feDisplacementMap in="SourceGraphic" in2="stampNoise" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Gallery Wall Matte Plaster Grain -->
+    <div class="wall-plaster-grain"></div>
+
+    <!-- Ambient Dust Motes & Soft Light Rays Canvas -->
+    <canvas id="ambientCanvas"></canvas>
+
+    <!-- Minimalist Monochrome Floating Control Bar -->
+    <nav class="mono-control-bar fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1.5 rounded-full select-none" aria-label="Scroll controls">
+        <button id="toggleScrollBtn" type="button" class="mono-btn-primary px-4 py-2 rounded-full text-xs font-medium tracking-wide uppercase cursor-pointer whitespace-nowrap flex items-center gap-2" aria-expanded="false">
+            <svg id="toggleScrollIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+            </svg>
+            <span id="toggleScrollLabel">Reveal Scroll</span>
+        </button>
+
+        <button id="toggleEditBtn" type="button" class="mono-btn px-3.5 py-2 rounded-full text-xs font-medium tracking-wide uppercase cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span id="toggleEditLabel">Edit Text</span>
+        </button>
+
+        <button id="toggleSoundBtn" type="button" class="mono-btn px-3.5 py-2 rounded-full text-xs font-medium tracking-wide uppercase cursor-pointer whitespace-nowrap flex items-center gap-1.5" aria-pressed="true" title="Toggle Sound Effects">
+            <svg id="soundIconOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="soundIconOff" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+            <span id="toggleSoundLabel">Sound On</span>
+        </button>
+    </nav>
+
+    <!-- Subtle Edit Mode Notice -->
+    <div id="editHint" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 text-[11px] uppercase tracking-widest text-neutral-900 bg-white/95 border border-neutral-900 px-3.5 py-1.5 rounded-full opacity-0 pointer-events-none transition-opacity duration-300">
+        Click text on the scroll to edit
+    </div>
+
+    <!-- Interactive Scroll Stage -->
+    <main class="scroll-stage">
+        <div id="scrollPendulum" class="relative flex flex-col items-center w-full max-w-[390px] sm:max-w-[420px] select-none">
+
+            <!-- Hanging Nail on Plaster Wall -->
+            <div class="w-3.5 h-3.5 rounded-full bg-stone-500 shadow-[0_2px_4px_rgba(0,0,0,0.35)] border border-stone-700/60 z-20 -mb-1 flex items-center justify-center">
+                <div class="w-1.5 h-1.5 rounded-full bg-stone-900"></div>
+            </div>
+
+            <!-- Braided Dark Hanging Cord with Shadow -->
+            <div class="relative w-[88%] h-11 z-0 pointer-events-none">
+                <svg class="w-full h-full overflow-visible" viewBox="0 0 360 44" preserveAspectRatio="none">
+                    <path d="M 180 0 L 20 44 M 180 0 L 340 44" stroke="rgba(20,14,10,0.22)" stroke-width="5" stroke-linecap="round" transform="translate(0, 3)" />
+                    <path d="M 180 0 L 20 44 M 180 0 L 340 44" stroke="#1f1513" stroke-width="3.4" stroke-linecap="round" />
+                    <path d="M 180 0 L 20 44 M 180 0 L 340 44" stroke="#4f3a34" stroke-width="2" stroke-dasharray="3.5 3.5" stroke-linecap="round" />
+                    <path d="M 180 0 L 20 44 M 180 0 L 340 44" stroke="#0d0908" stroke-width="1.4" stroke-dasharray="2 5" stroke-dashoffset="2" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <!-- Top Ebony/Rosewood Dowel Rod -->
+            <div class="relative w-[96%] h-3 rounded-full top-dowel z-20 flex items-center justify-between">
+                <div class="w-2.5 h-full rounded-l-full bg-black/55"></div>
+                <div class="w-2.5 h-full rounded-r-full bg-black/55"></div>
+            </div>
+
+            <!-- Spring-Animated Scroll Body -->
+            <div id="scrollBody" class="w-[94%] z-10 relative">
+                <div id="scrollContentInner" class="silk-brocade w-full px-6 sm:px-8 py-12 sm:py-14 flex flex-col items-center justify-center relative">
+
+                    <!-- Subtle decorative top silk rule -->
+                    <div class="relative z-10 w-full h-3 mb-6 border-b border-rose-200/30"></div>
+
+                    <!-- Stitched Silk Seam Border + Inner Cream Xuan Rice Paper -->
+                    <div class="silk-seam-frame w-full">
+                        <div class="xuan-paper w-full aspect-[3/5.1] min-h-[420px] p-4 sm:p-5 flex flex-col justify-between select-text">
+
+                            <!-- Organic Rice Paper Fiber Overlay -->
+                            <div class="xuan-paper-fibers"></div>
+                            <!-- Cursor-Reactive Subsurface Light Sheen -->
+                            <div class="xuan-paper-sheen"></div>
+                            <!-- Hairline deckle border -->
+                            <div class="absolute inset-2 border border-stone-500/30 pointer-events-none z-10"></div>
+
+                            <!-- Ink-Brush Dragon SVG with Absorbent Bleed Filter -->
+                            <svg class="ink-bleed ink-reveal absolute inset-0 w-full h-full pointer-events-none z-10 opacity-90" viewBox="0 0 260 440" preserveAspectRatio="xMidYMid meet">
+                                <path d="M 66 42 C 114 26, 198 32, 196 76 C 194 118, 68 112, 54 162 C 42 206, 132 200, 126 246 C 120 292, 42 288, 50 356 C 58 412, 136 416, 166 392"
+                                      fill="none" stroke="#181512" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity="0.93" />
+                                <path d="M 66 42 C 44 33, 30 38, 20 46 C 36 42, 52 45, 66 47" fill="#181512" />
+                                <path d="M 70 36 C 54 24, 41 22, 28 27" fill="none" stroke="#181512" stroke-width="2.8" stroke-linecap="round" />
+                                <g transform="translate(115, 345) rotate(-12) scale(0.95)">
+                                    <path d="M 10 20 Q 45 5 80 18 Q 65 32 45 30 Q 60 42 82 38 Q 60 55 30 48 Q 10 42 5 30 Z" fill="#181512" />
+                                    <path d="M 22 18 Q 5 0 -10 8 Q 5 18 15 24" fill="#181512" />
+                                    <path d="M 35 12 Q 25 -8 12 -5 Q 20 8 28 16" fill="#181512" />
+                                    <path d="M 75 16 Q 95 0 112 8 Q 122 12 120 20" fill="none" stroke="#181512" stroke-width="1.8" stroke-linecap="round" />
+                                    <circle cx="55" cy="18" r="2.2" fill="#f8f4ea" />
+                                    <path d="M 28 48 L 18 65 M 35 49 L 38 66 M 44 48 L 56 60" stroke="#181512" stroke-width="3" stroke-linecap="round" />
+                                </g>
+                            </svg>
+
+                            <!-- Top-Right Red Vertical Seal Stamp -->
+                            <div class="relative z-20 flex justify-end w-full pt-2 pr-1 ink-reveal" style="transition-delay: 160ms;">
+                                <div class="seal-stamp stamp-bleed font-calligraphy text-[11px] leading-none px-1 py-1.5 rounded-sm writing-vertical select-none">
+                                    吉安
+                                </div>
+                            </div>
+
+                            <!-- Editable Calligraphy & Poetic Message -->
+                            <div class="relative z-20 flex-1 flex flex-col items-end justify-center pr-2 sm:pr-4 py-4 ink-reveal" style="transition-delay: 260ms;">
+                                <div
+                                    id="editableChinese"
+                                    contenteditable="false"
+                                    spellcheck="false"
+                                    class="ink-bleed font-calligraphy writing-vertical text-2xl sm:text-3xl text-stone-900 leading-relaxed tracking-widest cursor-text text-center"
+                                    title="Chinese calligraphy text"
+                                >
+                                    龙腾四海
+                                </div>
+                                <div
+                                    id="editableEnglish"
+                                    contenteditable="false"
+                                    spellcheck="false"
+                                    class="font-poetic italic text-xs sm:text-sm text-stone-800 text-right max-w-[148px] mt-4 leading-snug bg-[#f8f4ea]/75 px-1.5 py-1 rounded cursor-text"
+                                    title="Subtitle message"
+                                >
+                                    May peace and fortune flow gently into the new year.
+                                </div>
+                            </div>
+
+                            <!-- Bottom Traditional Square Red Chop Stamp -->
+                            <div class="relative z-20 flex items-end justify-start pl-5 pb-7 ink-reveal" style="transition-delay: 360ms;">
+                                <div class="seal-stamp stamp-bleed font-calligraphy text-xs sm:text-sm font-bold w-8 h-8 flex items-center justify-center rounded-[2px] select-none" title="Traditional Seal Stamp">
+                                    福印
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Subtle decorative bottom silk rule -->
+                    <div class="relative z-10 w-full h-3 mt-6 border-t border-rose-200/20"></div>
+
+                    <!-- Ambient occlusion shadow where silk meets bottom roller -->
+                    <div class="roller-ao-shadow absolute bottom-0 left-0 right-0 z-20"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Carved Cylindrical Roller Bar with Ebony End Caps (Click to Toggle Reveal/Close) -->
+            <div
+                id="bottomRollerHandle"
+                class="relative w-[106%] flex items-center justify-center z-30 -mt-1 cursor-pointer transition-transform duration-150 active:scale-[0.98]"
+                role="button"
+                tabindex="0"
+                aria-label="Toggle scroll open or closed"
+                title="Click roller to reveal or close scroll"
+            >
+                <div class="w-8 sm:w-10 h-7 sm:h-8 rounded-l-md roller-cap border-r border-black/80 flex-shrink-0"></div>
+                <div class="flex-1 h-6 sm:h-7 bottom-roller-core flex items-center justify-center">
+                    <div class="w-full h-[1px] bg-black/22 absolute top-1.5"></div>
+                    <div class="w-full h-[1px] bg-white/18 absolute bottom-2"></div>
+                </div>
+                <div class="w-8 sm:w-10 h-7 sm:h-8 rounded-r-md roller-cap border-l border-black/80 flex-shrink-0"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const scrollPendulum = document.getElementById('scrollPendulum');
+                const scrollBody = document.getElementById('scrollBody');
+                const scrollContentInner = document.getElementById('scrollContentInner');
+                const bottomRollerHandle = document.getElementById('bottomRollerHandle');
+                const inkReveals = document.querySelectorAll('.ink-reveal');
+
+                const editableChinese = document.getElementById('editableChinese');
+                const editableEnglish = document.getElementById('editableEnglish');
+
+                const toggleScrollBtn = document.getElementById('toggleScrollBtn');
+                const toggleScrollLabel = document.getElementById('toggleScrollLabel');
+                const toggleScrollIcon = document.getElementById('toggleScrollIcon');
+                const toggleEditBtn = document.getElementById('toggleEditBtn');
+                const toggleEditLabel = document.getElementById('toggleEditLabel');
+                const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+                const toggleSoundLabel = document.getElementById('toggleSoundLabel');
+                const soundIconOn = document.getElementById('soundIconOn');
+                const soundIconOff = document.getElementById('soundIconOff');
+                const editHint = document.getElementById('editHint');
+
+                if (!scrollPendulum || !scrollBody || !scrollContentInner || !toggleScrollBtn) {
+                    return;
+                }
+
+                // ---------------------------------------------------------
+                // 1. Safe Web Audio API Sound Engine (User-Gesture Only)
+                // ---------------------------------------------------------
+                let audioCtx = null;
+                let soundEnabled = true;
+
+                function ensureAudioFromGesture() {
+                    if (!soundEnabled) return null;
+                    try {
+                        if (!audioCtx) {
+                            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                            if (!AudioContextClass) return null;
+                            audioCtx = new AudioContextClass();
+                        }
+                        if (audioCtx.state === 'suspended') {
+                            audioCtx.resume().catch(() => {});
+                        }
+                        return audioCtx;
+                    } catch (_) {
+                        return null;
+                    }
+                }
+
+                function playUiClick(allowInit = false) {
+                    const ctx = allowInit ? ensureAudioFromGesture() : (soundEnabled ? audioCtx : null);
+                    if (!ctx || ctx.state !== 'running') return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+                        gain.gain.setValueAtTime(0.05, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.055);
+                    } catch (_) {}
+                }
+
+                function playSilkRustle(duration = 0.75) {
+                    const ctx = soundEnabled ? audioCtx : null;
+                    if (!ctx || ctx.state !== 'running') return;
+                    try {
+                        const now = ctx.currentTime;
+                        const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+                        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = (Math.random() * 2 - 1) * 0.45;
+                        }
+                        const noise = ctx.createBufferSource();
+                        noise.buffer = buffer;
+
+                        const filter = ctx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(1400, now);
+                        filter.frequency.exponentialRampToValueAtTime(620, now + duration);
+                        filter.Q.value = 1.6;
+
+                        const gain = ctx.createGain();
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(0.075, now + 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                        noise.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(ctx.destination);
+                        noise.start(now);
+                    } catch (_) {}
+                }
+
+                function playWoodenThud() {
+                    const ctx = soundEnabled ? audioCtx : null;
+                    if (!ctx || ctx.state !== 'running') return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(135, now);
+                        osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.24);
+                    } catch (_) {}
+                }
+
+                function playGuzhengChime() {
+                    const ctx = soundEnabled ? audioCtx : null;
+                    if (!ctx || ctx.state !== 'running') return;
+                    try {
+                        const now = ctx.currentTime;
+                        const freqs = [293.66, 369.99, 440.0, 493.88, 587.33];
+                        freqs.forEach((f, idx) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            const start = now + idx * 0.085;
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(f, start);
+                            gain.gain.setValueAtTime(0.001, start);
+                            gain.gain.linearRampToValueAtTime(0.03, start + 0.015);
+                            gain.gain.exponentialRampToValueAtTime(0.0008, start + 1.15);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(start);
+                            osc.stop(start + 1.2);
+                        });
+                    } catch (_) {}
+                }
+
+                // ---------------------------------------------------------
+                // 2. Fluid Spring-Physics Unrolling & Pendulum Sway
+                // ---------------------------------------------------------
+                let targetHeight = 0;
+                let currentHeight = 0;
+                let heightVelocity = 0;
+                let isUnrolled = false;
+                let isEditMode = false;
+                let settlePlayed = true;
+                let inkTimerId = null;
+
+                let angle = 0;
+                let angleVel = 0;
+                let isDragging = false;
+                let dragStartX = 0;
+
+                function getFullScrollHeight() {
+                    return scrollContentInner.scrollHeight || 0;
+                }
+
+                function setInkVisibility(visible) {
+                    inkReveals.forEach((el) => {
+                        el.classList.toggle('is-visible', visible);
+                    });
+                }
+
+                function updateToggleUi(open) {
+                    toggleScrollBtn.setAttribute('aria-expanded', String(open));
+                    if (open) {
+                        toggleScrollLabel.textContent = 'Close Scroll';
+                        toggleScrollIcon.innerHTML = '<path d="M18 15l-6-6-6 6" />';
+                    } else {
+                        toggleScrollLabel.textContent = 'Reveal Scroll';
+                        toggleScrollIcon.innerHTML = '<path d="M6 9l6 6 6-6" />';
+                    }
+                }
+
+                function unrollScroll(withSfx) {
+                    if (inkTimerId) clearTimeout(inkTimerId);
+                    isUnrolled = true;
+                    settlePlayed = false;
+                    targetHeight = getFullScrollHeight();
+                    updateToggleUi(true);
+                    angleVel += 0.25;
+
+                    if (withSfx) {
+                        playSilkRustle(0.85);
+                        setTimeout(playGuzhengChime, 240);
+                    }
+                    inkTimerId = setTimeout(() => {
+                        if (isUnrolled) setInkVisibility(true);
+                    }, 260);
+                }
+
+                function rollUpScroll(withSfx) {
+                    if (inkTimerId) clearTimeout(inkTimerId);
+                    isUnrolled = false;
+                    settlePlayed = false;
+                    targetHeight = 0;
+                    updateToggleUi(false);
+                    setInkVisibility(false);
+                    angleVel -= 0.18;
+
+                    if (withSfx) {
+                        playSilkRustle(0.65);
+                    }
+                }
+
+                function toggleScrollState() {
+                    ensureAudioFromGesture();
+                    playUiClick(true);
+                    if (isUnrolled) {
+                        rollUpScroll(true);
+                    } else {
+                        unrollScroll(true);
+                    }
+                }
+
+                // Cursor-reactive specular sheen & optional drag sway
+                window.addEventListener('pointermove', (e) => {
+                    const rect = scrollPendulum.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) {
+                        const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                        const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                        document.documentElement.style.setProperty('--sheen-x', `${xPct}%`);
+                        document.documentElement.style.setProperty('--sheen-y', `${yPct}%`);
+                    }
+
+                    if (isDragging) {
+                        const dx = e.clientX - dragStartX;
+                        angleVel = dx * 0.015;
+                        dragStartX = e.clientX;
+                    }
+                });
+
+                scrollPendulum.addEventListener('pointerdown', (e) => {
+                    if (e.target && e.target.isContentEditable) return;
+                    if (e.target && e.target.closest && e.target.closest('#bottomRollerHandle')) return;
+                    isDragging = true;
+                    dragStartX = e.clientX;
+                });
+
+                window.addEventListener('pointerup', () => {
+                    isDragging = false;
+                });
+
+                let lastTime = performance.now();
+                function animateScroll(now) {
+                    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                    lastTime = now;
+
+                    if (isUnrolled) {
+                        targetHeight = getFullScrollHeight();
+                    }
+
+                    const stiffness = isUnrolled ? 52 : 70;
+                    const damping = isUnrolled ? 10.5 : 13.5;
+                    const force = (targetHeight - currentHeight) * stiffness;
+                    heightVelocity += force * dt;
+                    heightVelocity *= Math.exp(-damping * dt);
+                    currentHeight += heightVelocity * dt;
+
+                    if (Math.abs(targetHeight - currentHeight) < 0.8 && Math.abs(heightVelocity) < 0.8) {
+                        if (!settlePlayed && ((isUnrolled && currentHeight > 50) || (!isUnrolled && currentHeight < 1))) {
+                            settlePlayed = true;
+                            playWoodenThud();
+                        }
+                        currentHeight = targetHeight;
+                        heightVelocity = 0;
+                    }
+                    scrollBody.style.height = `${Math.max(0, currentHeight)}px`;
+
+                    const pendulumStiff = 18;
+                    const pendulumDamp = 3.2;
+                    angleVel += (-angle * pendulumStiff) * dt;
+                    angleVel *= Math.exp(-pendulumDamp * dt);
+                    angle += angleVel * dt;
+                    const ambientSway = Math.sin(now * 0.0007) * 0.45;
+                    scrollPendulum.style.transform = `rotateZ(${(angle + ambientSway).toFixed(3)}deg)`;
+
+                    requestAnimationFrame(animateScroll);
+                }
+                requestAnimationFrame(animateScroll);
+
+                // Start open after a smooth initial unroll animation on load (silent to respect autoplay policy)
+                updateToggleUi(false);
+                setTimeout(() => unrollScroll(false), 320);
+
+                // ---------------------------------------------------------
+                // 3. Ambient Dust-Mote & Soft Light-Ray Canvas Backdrop
+                // ---------------------------------------------------------
+                const canvas = document.getElementById('ambientCanvas');
+                if (canvas && canvas.getContext) {
+                    try {
+                        const ctx = canvas.getContext('2d');
+                        const motes = [];
+
+                        function resizeCanvas() {
+                            canvas.width = window.innerWidth || 800;
+                            canvas.height = window.innerHeight || 600;
+                        }
+                        resizeCanvas();
+                        window.addEventListener('resize', resizeCanvas);
+
+                        for (let i = 0; i < 36; i++) {
+                            motes.push({
+                                x: Math.random() * canvas.width,
+                                y: Math.random() * canvas.height,
+                                r: Math.random() * 1.8 + 0.6,
+                                vx: (Math.random() - 0.5) * 0.22,
+                                vy: -Math.random() * 0.25 - 0.06,
+                                alpha: Math.random() * 0.35 + 0.1
+                            });
+                        }
+
+                        function drawAmbient() {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                            const grad = ctx.createLinearGradient(canvas.width * 0.15, 0, canvas.width * 0.75, canvas.height * 0.85);
+                            grad.addColorStop(0, 'rgba(255, 250, 238, 0.28)');
+                            grad.addColorStop(0.5, 'rgba(255, 248, 230, 0.06)');
+                            grad.addColorStop(1, 'rgba(255, 248, 230, 0)');
+                            ctx.fillStyle = grad;
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                            motes.forEach((m) => {
+                                m.x += m.vx;
+                                m.y += m.vy;
+                                if (m.y < -10) {
+                                    m.y = canvas.height + 10;
+                                    m.x = Math.random() * canvas.width;
+                                }
+                                if (m.x < -10) m.x = canvas.width + 10;
+                                if (m.x > canvas.width + 10) m.x = -10;
+
+                                ctx.beginPath();
+                                ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                                ctx.fillStyle = `rgba(180, 152, 118, ${m.alpha})`;
+                                ctx.fill();
+                            });
+
+                            requestAnimationFrame(drawAmbient);
+                        }
+                        drawAmbient();
+                    } catch (_) {}
+                }
+
+                // ---------------------------------------------------------
+                // 4. Minimalist Control Listeners
+                // ---------------------------------------------------------
+                toggleScrollBtn.addEventListener('click', toggleScrollState);
+
+                if (bottomRollerHandle) {
+                    bottomRollerHandle.addEventListener('click', toggleScrollState);
+                    bottomRollerHandle.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            toggleScrollState();
+                        }
+                    });
+                }
+
+                if (toggleEditBtn) {
+                    toggleEditBtn.addEventListener('click', () => {
+                        ensureAudioFromGesture();
+                        playUiClick(true);
+                        isEditMode = !isEditMode;
+                        scrollPendulum.classList.toggle('editable-active', isEditMode);
+                        if (editableChinese) editableChinese.contentEditable = String(isEditMode);
+                        if (editableEnglish) editableEnglish.contentEditable = String(isEditMode);
+                        if (toggleEditLabel) toggleEditLabel.textContent = isEditMode ? 'Done' : 'Edit Text';
+                        if (editHint) editHint.style.opacity = isEditMode ? '1' : '0';
+
+                        if (isEditMode && !isUnrolled) {
+                            unrollScroll(true);
+                        }
+                    });
+                }
+
+                if (toggleSoundBtn) {
+                    toggleSoundBtn.addEventListener('click', () => {
+                        soundEnabled = !soundEnabled;
+                        if (toggleSoundLabel) toggleSoundLabel.textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+                        if (soundIconOn) soundIconOn.classList.toggle('hidden', !soundEnabled);
+                        if (soundIconOff) soundIconOff.classList.toggle('hidden', soundEnabled);
+                        toggleSoundBtn.setAttribute('aria-pressed', String(soundEnabled));
+                        if (soundEnabled) {
+                            ensureAudioFromGesture();
+                            playUiClick(true);
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
